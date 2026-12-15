@@ -27,14 +27,14 @@ Usage:
       {% if pkg.odm_date_promulgation or pkg.odm_promulgation_date %}
       <tr>
         <th>{{ _('Adoption date/Promulgation date/Signing date') }}</th>
-        <td>{{ h.render_datetime(pkg.odm_date_promulgation or pkg.odm_promulgation_date, date_format='%d %B %Y') }}</td>
+        <td>{{ h.render_datetime(pkg.odm_date_promulgation or pkg.odm_promulgation_date) }}</td>
       </tr>
       {% endif %}
 
       {% if pkg.odm_effective_date %}
       <tr>
         <th>{{ _('Effective/Enforced Date') }}</th>
-        <td>{{ h.render_datetime(pkg.odm_effective_date, date_format='%d %B %Y') }}</td>
+        <td class="odc-record-meta-item">{{ h.render_datetime(pkg.odm_effective_date) }}</td>
       </tr>
       {% endif %}
 

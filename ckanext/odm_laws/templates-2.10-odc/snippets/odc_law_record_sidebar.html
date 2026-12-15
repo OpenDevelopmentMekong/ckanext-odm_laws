@@ -28,10 +28,10 @@ Usage:
     {% endfor %}
   </div>
 
-  {% if related.count > 5 %}
+  {% if related.count > 2 %}
   <div class="odc-related-see-more">
     <a href="{{ h.url_for('laws_record.search', dataset_type='laws_record', taxonomy=related.topic) }}" class="odc-see-more-link">
-      {{ _('See all {count} related resources') | format(count=related.count) }} &rarr;
+      {{ _('See all {count} related resources').format(count=related.count) }} &rarr;
     </a>
   </div>
   {% endif %}
