@@ -106,7 +106,12 @@ Breadcrumb: Home / Legal Documents / [Package] / [Resource]
         </tr>
         <tr>
           <th>{{ _("Resource's languages") }}</th>
-          <td>{{ res.odm_language or res.get('odm_language', '—') or '—' }}</td>
+          <td>
+            {% set lang_codes = h.odm_laws_normalize_codes(res.odm_language) %}
+            {% if lang_codes %}
+              {% for code in lang_codes %}<span class="odc-pill">{{ h.odm_dataset_get_resource_name_for_field_value('odm_language', code) or code }}</span> {% endfor %}
+            {% else %}—{% endif %}
+          </td>
         </tr>
       </tbody>
     </table>
