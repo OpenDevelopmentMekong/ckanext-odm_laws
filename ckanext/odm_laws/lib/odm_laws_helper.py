@@ -14,6 +14,31 @@ DEBUG = True
 
 log = logging.getLogger(__name__)
 
+def normalize_codes(value):
+	'''Normalize a repeating-field value to a list of trimmed code strings.
+
+	Accepts a list/tuple/set, a mapping (its keys), a JSON-encoded
+	list/dict string, a comma-separated string, or a single scalar.
+	Returns [] for empty input; drops blank entries.
+	'''
+	if not value:
+		return []
+	if isinstance(value, dict):
+		items = value.keys()
+	elif isinstance(value, (list, tuple, set)):
+		items = value
+	elif isinstance(value, str):
+		value = value.strip()
+		if value.startswith(('{', '[')):
+			try:
+				return normalize_codes(json.loads(value))
+			except ValueError:
+				return [value]
+		items = value.split(',')
+	else:
+		items = [value]
+	return [code for code in (str(v).strip() for v in items) if code]
+
 def get_dataset_type():
 	'''Return the dataset type'''
 

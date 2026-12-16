@@ -66,7 +66,7 @@ pkg - The law package being displayed. Usage:
 
 		<div class="odc-record-header-actions">
 			{# Share button #}
-			<button class="btn btn-success " >
+			<button type="button" class="btn btn-success odc-header-share-btn" aria-label="{{ _('Share') }}">
 				<i class="fa fa-share-alt"></i> {{ _('Share') }}
 			</button>
 			{# Edit button (if permitted) #} {% if h.check_access('package_update',

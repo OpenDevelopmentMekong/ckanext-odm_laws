@@ -477,6 +477,23 @@
 	text-decoration: underline;
 }
 
+/* Language pills — one pill per odm_language value on the resource page */
+.odc-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.125rem 0.625rem;
+	margin-right: 0.375rem;
+	margin-bottom: 0.25rem;
+	background-color: #f3f4f6;
+	border: 1px solid #e5e7eb;
+	border-radius: 999px;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #374151;
+	white-space: nowrap;
+}
+
 /* Status cell colors */
 .odc-status-active {
 	color: #16a34a;
@@ -682,6 +699,23 @@
 	}
 }
 
+/* Mobile / small tablet: related cards list one per row (full width).
+   The ≤1200px block above lays them out 2 per row — stack them instead
+   at every width where the main grid is single-column (≤1200px). */
+@media (max-width: 1200px) {
+	.odc-sidebar-cards {
+		flex-direction: column;
+		flex-wrap: nowrap;
+	}
+
+	.odc-sidebar-card {
+		flex: 1 1 auto;
+		flex-basis: auto;
+		width: 100%;
+		min-width: 0;
+	}
+}
+
 /* Mobile: stacked layout, compact sizing */
 @media (max-width: 768px) {
 	.odc-container {
@@ -789,13 +823,19 @@
 		flex-shrink: 0;
 	}
 
-	/* Sidebar cards stack on mobile */
+	/* Sidebar cards stack on mobile: one card per row, full width.
+	   Must explicitly override the ≤1200px row layout (flex-basis 50%
+	   + min-width 200px), which otherwise persists down to phones. */
 	.odc-sidebar-cards {
 		flex-direction: column;
+		flex-wrap: nowrap;
 	}
 
 	.odc-sidebar-card {
 		flex: 1 1 auto;
+		flex-basis: auto;
+		width: 100%;
+		min-width: 0;
 	}
 
 	/* Metadata table goes block layout on mobile */

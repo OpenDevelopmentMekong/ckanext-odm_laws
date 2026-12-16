@@ -156,14 +156,182 @@ $(document).ready(function () {
   function resizeSortingDropdown() {
     var $select = $("#sorting-dropdown");
     var $tester = $("#width-tester");
-    var selectedText = $select.find("option:selected").text();
+    if (!$select.length || !$tester.length) return;
+    // Mirror the select's font/padding so the tester measures the
+    // selected label at the current (responsive) size.
+    $tester.css({
+      "font-family": $select.css("font-family"),
+      "font-size": $select.css("font-size"),
+      "font-weight": $select.css("font-weight"),
+      "letter-spacing": $select.css("letter-spacing")
+    });
+    var selectedText = $select.find("option:selected").text().trim();
     $tester.text(selectedText);
-    var newWidth = $tester.width() + 35;
+    var extra = ($select.outerWidth() - $select.width()) || 0; // borders + padding
+    var newWidth = $tester.width() + extra;
     $select.css("width", newWidth + "px");
   }
 
   resizeSortingDropdown();
+  $(window).on("resize orientationchange", resizeSortingDropdown);
   $("#sorting-dropdown").on("change", resizeSortingDropdown);
+
+  // --- Enhanced sorting popup ---
+  // Native <option> lists can't be reliably styled across browsers, so JS
+  // swaps in a custom listbox. The hidden <select> stays the form field
+  // (name="sort"), so choosing an option sets its value and submits.
+  (function initSortingPopup() {
+    var $trigger = $("#sorting-trigger");
+    var $popup = $("#sorting-popup");
+    var $select = $("#sorting-dropdown");
+    if (!$trigger.length || !$popup.length || !$select.length) return;
+
+    var $wrap = $trigger.closest(".sorting-select-wrap");
+    var $tester = $("#width-tester");
+    var $triggerText = $trigger.find(".sorting-trigger-text");
+    var activeIndex = -1;
+
+    buildPopup();
+    $wrap.addClass("sorting-is-enhanced");
+    $trigger.removeAttr("hidden");
+    syncTriggerText();
+
+    function buildPopup() {
+      $popup.empty();
+      $select.find("option").each(function (i) {
+        var $opt = $(this);
+        var $li = $("<li>", {
+          "class": "sorting-option" + ($opt.prop("selected") ? " is-selected" : ""),
+          "role": "option",
+          "aria-selected": $opt.prop("selected") ? "true" : "false",
+          "data-index": i,
+          "data-value": $opt.attr("value"),
+          text: $opt.text().trim(),
+        });
+        $popup.append($li);
+      });
+    }
+
+    function syncTriggerText() {
+      $triggerText.text($select.find("option:selected").text().trim());
+      $popup.find(".sorting-option").each(function () {
+        var isSel = $(this).data("value") === $select.val();
+        $(this)
+          .toggleClass("is-selected", isSel)
+          .attr("aria-selected", isSel ? "true" : "false");
+      });
+    }
+
+    function setActive(index) {
+      var $opts = $popup.find(".sorting-option");
+      activeIndex = Math.max(0, Math.min(index, $opts.length - 1));
+      $opts.removeClass("is-active");
+      $opts.eq(activeIndex).addClass("is-active");
+      $trigger.attr("aria-activedescendant", $opts.eq(activeIndex).attr("id") || "");
+    }
+
+    function openPopup() {
+      // Give each option a stable id for aria-activedescendant.
+      $popup.find(".sorting-option").each(function (i) {
+        $(this).attr("id", "sorting-option-" + i);
+      });
+      var selectedIndex = $popup.find(".sorting-option.is-selected").index();
+      $popup.removeAttr("hidden");
+      $trigger.attr("aria-expanded", "true");
+      setActive(selectedIndex >= 0 ? selectedIndex : 0);
+    }
+
+    function closePopup() {
+      $popup.attr("hidden", "");
+      $trigger.attr("aria-expanded", "false");
+      $trigger.removeAttr("aria-activedescendant");
+      $popup.find(".sorting-option").removeClass("is-active");
+      activeIndex = -1;
+    }
+
+    function isOpen() {
+      return !$popup.prop("hidden");
+    }
+
+    function choose(index) {
+      var $opts = $popup.find(".sorting-option");
+      var value = $opts.eq(index).data("value");
+      if (value === undefined) return;
+      $select.val(value);
+      syncTriggerText();
+      closePopup();
+      if ($select[0] && $select[0].form) {
+        $select[0].form.submit();
+      }
+    }
+
+    $trigger.on("click", function (e) {
+      e.preventDefault();
+      if (isOpen()) {
+        closePopup();
+      } else {
+        openPopup();
+      }
+    });
+
+    $popup.on("click", ".sorting-option", function () {
+      choose($(this).index());
+    });
+
+    $popup.on("mouseenter", ".sorting-option", function () {
+      setActive($(this).index());
+    });
+
+    $(document).on("mousedown touchstart", function (e) {
+      if (isOpen() && !$.contains($wrap[0], e.target) && e.target !== $trigger[0]) {
+        closePopup();
+      }
+    });
+
+    $trigger.on("keydown", function (e) {
+      var opts = $popup.find(".sorting-option").length;
+      switch (e.key) {
+        case "ArrowDown":
+        case "Down":
+          e.preventDefault();
+          if (!isOpen()) openPopup();
+          else setActive(activeIndex + 1);
+          break;
+        case "ArrowUp":
+        case "Up":
+          e.preventDefault();
+          if (!isOpen()) openPopup();
+          else setActive(activeIndex - 1);
+          break;
+        case "Home":
+          if (isOpen()) { e.preventDefault(); setActive(0); }
+          break;
+        case "End":
+          if (isOpen()) { e.preventDefault(); setActive(opts - 1); }
+          break;
+        case "Enter":
+        case " ":
+        case "Spacebar":
+          e.preventDefault();
+          if (!isOpen()) { openPopup(); }
+          else if (activeIndex >= 0) { choose(activeIndex); }
+          break;
+        case "Escape":
+        case "Esc":
+          if (isOpen()) { e.preventDefault(); closePopup(); }
+          break;
+        case "Tab":
+          if (isOpen()) closePopup();
+          break;
+      }
+    });
+
+    // Keep the hidden select in sync if it changes elsewhere.
+    $select.on("change", function () {
+      syncTriggerText();
+      resizeSortingDropdown();
+    });
+  })();
 
   if ($(".odc-law-details").length) {
     $(".odc-law-details").hide().fadeIn(1000);
@@ -327,8 +495,13 @@ $(document).ready(function () {
       for (var i = 0; i < pairs.length; i++) {
         var pair = pairs[i].split("=");
         if (pair[0]) {
-          params[decodeURIComponent(pair[0])] = decodeURIComponent(
-            pair[1] || "",
+          // Query strings use form-urlencoding, where '+' means a space.
+          // decodeURIComponent() leaves '+' intact, so "metadata_created+desc"
+          // would survive as a literal '+' and $.param() would then encode it
+          // as %2B -- CKAN's sort validator rejects "metadata_created+desc"
+          // (400 Invalid "sort" parameter). Convert '+' to space first.
+          params[decodeURIComponent(pair[0].replace(/\+/g, " "))] = decodeURIComponent(
+            (pair[1] || "").replace(/\+/g, " "),
           );
         }
       }

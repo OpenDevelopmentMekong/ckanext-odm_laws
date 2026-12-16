@@ -34,6 +34,7 @@ class OdmLawsPlugin(plugins.SingletonPlugin, toolkit.DefaultDatasetForm):
       'odm_laws_validate_fields': odm_laws_helper.validate_fields,
       'humanize_entity_type': odm_laws_helper.humanize_entity_type,
       'odm_laws_get_related_documents': odm_laws_helper.get_related_documents,
+      'odm_laws_normalize_codes': odm_laws_helper.normalize_codes,
     }
 
   def after_dataset_create(self, context, pkg_dict_or_resource):
